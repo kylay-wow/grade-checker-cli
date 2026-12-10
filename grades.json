@@ -1,0 +1,27 @@
+[
+  {
+    "name": "김민준",
+    "average": 85,
+    "grade": "B"
+  },
+  {
+    "name": "이서연",
+    "average": 93.33333333333333,
+    "grade": "A"
+  },
+  {
+    "name": "Tim Wang",
+    "average": 72.33333333333333,
+    "grade": "C"
+  },
+  {
+    "name": "Weijie Tan",
+    "average": 90,
+    "grade": "A"
+  },
+  {
+    "name": "Sarah Lim",
+    "average": 86.33333333333333,
+    "grade": "B"
+  }
+]
