@@ -18,12 +18,10 @@ const serverStatus = document.getElementById('serverStatus');
 // Send requests to Node.js server
 async function apiRequest(url, options = {}) {
 
-    const response = await fetch(url, {
-        ...options,
-        headers: {
-            'Content-Type': 'application/json'
-        }
-    });
+    const response = await fetch(
+        `https://grade-checker-cli.onrender.com${url}`,
+        options
+    );
 
     const data = await response.json();
 
