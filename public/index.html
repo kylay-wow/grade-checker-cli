@@ -1,0 +1,134 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Grade Calculator</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <main class="container">
+
+        <header>
+            <h1>Student Grade Calculator</h1>
+            <p>Manage student records and calculate grades.</p>
+            <p id="serverStatus">Connecting to Node.js server...</p>
+        </header>
+
+        <section class="form-section">
+            <h2 id="formTitle">Add Student</h2>
+
+            <form id="studentForm">
+
+                <input type="hidden" id="studentId">
+
+                <label for="studentName">Student Name</label>
+                <input
+                    type="text"
+                    id="studentName"
+                    placeholder="Enter student name"
+                    required
+                >
+
+                <div class="scores">
+
+                    <div>
+                        <label for="score1">Score 1</label>
+                        <input
+                            type="number"
+                            id="score1"
+                            min="0"
+                            max="100"
+                            required
+                        >
+                    </div>
+
+                    <div>
+                        <label for="score2">Score 2</label>
+                        <input
+                            type="number"
+                            id="score2"
+                            min="0"
+                            max="100"
+                            required
+                        >
+                    </div>
+
+                    <div>
+                        <label for="score3">Score 3</label>
+                        <input
+                            type="number"
+                            id="score3"
+                            min="0"
+                            max="100"
+                            required
+                        >
+                    </div>
+
+                </div>
+
+                <p id="preview">Average: - | Grade: -</p>
+
+                <button type="submit" id="saveButton">
+                    Add Student
+                </button>
+
+                <button type="button" id="cancelButton" hidden>
+                    Cancel
+                </button>
+
+                <p id="message"></p>
+
+            </form>
+        </section>
+
+        <section class="records-section">
+
+            <div class="records-heading">
+                <h2>Student Records</h2>
+
+                <button type="button" id="refreshButton">
+                    Refresh
+                </button>
+            </div>
+
+            <div class="table-container">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Score 1</th>
+                            <th>Score 2</th>
+                            <th>Score 3</th>
+                            <th>Average</th>
+                            <th>Grade</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="studentTable">
+                        <tr>
+                            <td colspan="7">Loading students...</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+            </div>
+
+            <p class="note">
+                Grade scale: A = 90 and above, B = 80–89,
+                C = 70–79, D = 60–69, F = below 60.
+            </p>
+
+        </section>
+
+    </main>
+
+    <script src="app.js"></script>
+
+</body>
+</html>
