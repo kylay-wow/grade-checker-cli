@@ -12,7 +12,7 @@ const DATA_FILE = path.join(__dirname, 'data', 'students.json');
 app.use(cors({
     origin: [
         'http://localhost:5173',
-        'https://grade-calc-dwxj7sx62-kai-dfef.vercel.app/'
+        'https://grade-calc-dwxj7sx62-kai-dfef.vercel.app'
     ]
 }));
 app.use(express.json());
