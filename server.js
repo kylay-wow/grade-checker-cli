@@ -10,26 +10,33 @@ const PORT = process.env.PORT || 3000;
 const DATA_FILE = path.join(__dirname, 'data', 'students.json');
 
 app.use(cors({
-    origin: 'https://kylay-wow.github.io'
+    origin: [
+        'http://localhost:5173',
+        'https://your-frontend.vercel.app'
+    ]
 }));
 app.use(express.json());
-app.use(express.static(path.join(__dirname, 'public')));
 
+// Make sure the data folder and file exist
+if (!fs.existsSync(path.dirname(DATA_FILE))) {
+    fs.mkdirSync(path.dirname(DATA_FILE), { recursive: true });
+}
 
+if (!fs.existsSync(DATA_FILE)) {
+    fs.writeFileSync(DATA_FILE, '[]');
+}
+
+// Read student records
 function readStudents() {
-    const data = fs.readFileSync(DATA_FILE, 'utf8');
-    return JSON.parse(data);
+    return JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
 }
 
-
+// Save student records
 function saveStudents(students) {
-    fs.writeFileSync(
-        DATA_FILE,
-        JSON.stringify(students, null, 2)
-    );
+    fs.writeFileSync(DATA_FILE, JSON.stringify(students, null, 2));
 }
 
-
+// Validate student information
 function validStudent(name, scores) {
     return (
         typeof name === 'string' &&
@@ -37,6 +44,8 @@ function validStudent(name, scores) {
         Array.isArray(scores) &&
         scores.length === 3 &&
         scores.every(score =>
+            score !== '' &&
+            score !== null &&
             Number.isFinite(Number(score)) &&
             Number(score) >= 0 &&
             Number(score) <= 100
@@ -44,11 +53,51 @@ function validStudent(name, scores) {
     );
 }
 
+// Calculate average and grade
+function calculateGrade(scores) {
+    const average = scores.reduce((total, score) => total + score, 0) / scores.length;
 
+    let grade;
+
+    if (average >= 90) {
+        grade = 'A';
+    } else if (average >= 80) {
+        grade = 'B';
+    } else if (average >= 70) {
+        grade = 'C';
+    } else if (average >= 60) {
+        grade = 'D';
+    } else {
+        grade = 'F';
+    }
+
+    return {
+        average: Number(average.toFixed(2)),
+        grade
+    };
+}
+
+// Add calculated results to student records
+function formatStudent(student) {
+    return {
+        ...student,
+        ...calculateGrade(student.scores)
+    };
+}
+
+// Health check
+app.get('/api/health', (req, res) => {
+    res.json({
+        status: 'ok',
+        message: 'Student Grade Tracker API is running.'
+    });
+});
+
+// Get all students
 app.get('/api/students', (req, res) => {
     try {
         const students = readStudents();
-        res.json(students);
+        res.json(students.map(formatStudent));
     } catch (error) {
         console.error(error);
         res.status(500).json({
@@ -57,7 +106,7 @@ app.get('/api/students', (req, res) => {
     }
 });
 
-
+// Add a student
 app.post('/api/students', (req, res) => {
     const { name, scores } = req.body;
 
@@ -72,7 +121,7 @@ app.post('/api/students', (req, res) => {
 
         const newStudent = {
             id: students.length
-                ? Math.max(...students.map(s => s.id)) + 1
+                ? Math.max(...students.map(student => Number(student.id) || 0)) + 1
                 : 1,
             name: name.trim(),
             scores: scores.map(Number)
@@ -81,7 +130,7 @@ app.post('/api/students', (req, res) => {
         students.push(newStudent);
         saveStudents(students);
 
-        res.status(201).json(newStudent);
+        res.status(201).json(formatStudent(newStudent));
     } catch (error) {
         console.error(error);
         res.status(500).json({
@@ -90,7 +139,7 @@ app.post('/api/students', (req, res) => {
     }
 });
 
-
+// Update a student
 app.put('/api/students/:id', (req, res) => {
     const id = Number(req.params.id);
     const { name, scores } = req.body;
@@ -103,8 +152,7 @@ app.put('/api/students/:id', (req, res) => {
 
     try {
         const students = readStudents();
-
-        const student = students.find(s => s.id === id);
+        const student = students.find(student => student.id === id);
 
         if (!student) {
             return res.status(404).json({
@@ -117,7 +165,7 @@ app.put('/api/students/:id', (req, res) => {
 
         saveStudents(students);
 
-        res.json(student);
+        res.json(formatStudent(student));
     } catch (error) {
         console.error(error);
         res.status(500).json({
@@ -126,9 +174,15 @@ app.put('/api/students/:id', (req, res) => {
     }
 });
 
-
+// Delete a student
 app.delete('/api/students/:id', (req, res) => {
     const id = Number(req.params.id);
+
+    if (!Number.isInteger(id)) {
+        return res.status(400).json({
+            message: 'Invalid student ID.'
+        });
+    }
 
     try {
         const students = readStudents();
@@ -156,6 +210,20 @@ app.delete('/api/students/:id', (req, res) => {
     }
 });
 
+// Handle invalid API routes
+app.use('/api', (req, res) => {
+    res.status(404).json({
+        message: 'API endpoint not found.'
+    });
+});
+
+// Handle invalid JSON and other errors
+app.use((error, req, res, next) => {
+    console.error(error);
+    res.status(400).json({
+        message: 'Invalid request.'
+    });
+});
 
 app.listen(PORT, () => {
     console.log(`Server running at http://localhost:${PORT}`);

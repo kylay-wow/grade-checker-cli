@@ -1,17 +1,29 @@
 [
-    {
-        "id": 1,
-        "name": "John Tan",
-        "scores": [80, 75, 90]
-    },
-    {
-        "id": 2,
-        "name": "Sarah Lim",
-        "scores": [95, 88, 92]
-    },
-    {
-        "id": 3,
-        "name": "Alex Lee",
-        "scores": [68, 72, 65]
-    }
+  {
+    "id": 1,
+    "name": "John Tan",
+    "scores": [
+      80,
+      75,
+      90
+    ]
+  },
+  {
+    "id": 2,
+    "name": "Sarah Lim",
+    "scores": [
+      95,
+      88,
+      92
+    ]
+  },
+  {
+    "id": 3,
+    "name": "Alex Lee",
+    "scores": [
+      68,
+      72,
+      65
+    ]
+  }
 ]
